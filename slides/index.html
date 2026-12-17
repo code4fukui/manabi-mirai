@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オープンな小学校の学びコンテンツ — 紹介スライド</title>
+<link rel="stylesheet" href="slides.css">
+</head>
+<body>
+<main id="deck" class="deck" aria-live="polite"></main>
+
+<nav class="controls" aria-label="スライド操作">
+  <button id="prev" type="button" title="前へ（←）" aria-label="前のスライド">‹</button>
+  <span id="counter" class="counter">0 / 0</span>
+  <button id="next" type="button" title="次へ（→）" aria-label="次のスライド">›</button>
+  <button id="overview" type="button" title="一覧（O）">一覧</button>
+  <button id="full" type="button" title="全画面（F）">全画面</button>
+</nav>
+<div class="progress"><div id="bar"></div></div>
+
+<div id="error" class="error" hidden></div>
+
+<script src="slides.js"></script>
+</body>
+</html>

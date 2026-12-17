@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小学校 単元つながりマップ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="toolbar">
+  <h1>単元つながりマップ</h1>
+  <div class="search">
+    <input id="search" type="search" list="unit-list" placeholder="単元名・IDで検索（Enterで移動）" autocomplete="off">
+    <datalist id="unit-list"></datalist>
+  </div>
+  <label class="field">配置
+    <select id="layout">
+      <option value="grade">教科 × 学年</option>
+      <option value="layered">学習の順番（階層）</option>
+    </select>
+  </label>
+  <label class="field check"><input id="focus-only" type="checkbox"> 選んだ単元の関連だけ表示</label>
+  <button id="fit" type="button" title="全体を表示（F）">全体表示</button>
+  <a class="file-btn" href="index.html" title="まなびの旅（トップ）へ" style="text-decoration:none">まなびの旅へ</a>
+  <label class="file-btn" title="別のCSVを読み込む">CSVを開く<input id="file" type="file" accept=".csv,text/csv" hidden></label>
+</header>
+
+<nav id="subjects" class="subjects" aria-label="教科の表示切替"></nav>
+
+<main class="main">
+  <section class="canvas-wrap">
+    <svg id="graph" role="img" aria-label="単元の依存関係グラフ">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="arrow-base"/>
+        </marker>
+        <marker id="arrow-anc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="arrow-anc"/>
+        </marker>
+        <marker id="arrow-desc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="arrow-desc"/>
+        </marker>
+      </defs>
+      <g id="viewport"></g>
+    </svg>
+    <div id="message" class="message" hidden></div>
+    <p class="hint">ドラッグで移動・ホイールで拡大縮小・単元をクリックで選択・Escで解除・教科はShift+クリックでその教科だけ表示</p>
+  </section>
+
+  <aside id="detail" class="detail">
+    <div class="empty">
+      <p>単元をクリックすると、その単元の達成目標と、学ぶために必要な単元（前提）・この単元を土台にする単元（後続）が表示されます。</p>
+      <ul class="legend">
+        <li><span class="sw sw-anc"></span>前提（さかのぼって必要な単元）</li>
+        <li><span class="sw sw-desc"></span>後続（この単元が土台になる単元）</li>
+        <li><span class="sw sw-cross"></span>点線：教科をまたぐつながり</li>
+      </ul>
+      <p id="stats" class="stats"></p>
+    </div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

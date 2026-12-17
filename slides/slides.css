@@ -1,0 +1,159 @@
+:root {
+  --bg: #1d2024;
+  --paper: #fbf8f1;
+  --text: #22252a;
+  --muted: #6b717a;
+  --line: #e3ddd0;
+  --accent: #f08c00;
+  --sec: #f08c00;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+a { color: inherit; }
+
+/* ---- 1枚のスライドは 1280×720 で組み、画面に合わせて拡大縮小する ---- */
+.deck { position: fixed; inset: 0; }
+.slide {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 1280px; height: 720px;
+  margin: -360px 0 0 -640px;
+  transform: scale(var(--scale, 1));
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35);
+  padding: 72px 96px;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+.slide::before {           /* 左の色帯：セクションの色 */
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px;
+  background: var(--sec);
+}
+.slide .foot {
+  position: absolute; left: 96px; right: 96px; bottom: 30px;
+  display: flex; justify-content: space-between;
+  font-size: 18px; color: var(--muted);
+}
+
+h1, h2, h3, p { margin: 0; }
+.kicker { font-size: 24px; font-weight: 700; color: var(--sec); letter-spacing: .04em; margin-bottom: 18px; }
+
+/* 表紙 */
+.s-title { justify-content: center; }
+.s-title h1 { font-size: 64px; line-height: 1.3; font-weight: 800; }
+.s-title .sub { margin-top: 32px; font-size: 28px; color: var(--muted); line-height: 1.6; }
+.s-title .tag {
+  align-self: flex-start; margin-top: 40px; padding: 8px 18px; border-radius: 999px;
+  background: var(--sec); color: #fff; font-size: 22px; font-weight: 700;
+}
+
+/* 目次 */
+.s-agenda h2 { font-size: 48px; margin-bottom: 40px; }
+.agenda { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.agenda li {
+  display: flex; align-items: center; gap: 24px;
+  font-size: 30px; padding: 18px 24px; border-radius: 10px; background: #fff;
+  border-left: 10px solid var(--c);
+}
+.agenda .num { font-size: 36px; font-weight: 800; color: var(--c); width: 48px; }
+.agenda .cnt { margin-left: auto; font-size: 22px; color: var(--muted); }
+
+/* セクション扉 */
+.s-section { justify-content: center; background: var(--sec); color: #fff; }
+.s-section::before { background: rgba(0,0,0,.15); }
+.s-section .num { font-size: 120px; font-weight: 800; opacity: .45; line-height: 1; }
+.s-section h2 { font-size: 60px; margin-top: 16px; line-height: 1.3; }
+.s-section .names { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px; }
+.s-section .names span {
+  font-size: 22px; padding: 8px 16px; border-radius: 8px; background: rgba(255,255,255,.2);
+}
+.s-section .foot { color: rgba(255,255,255,.8); }
+
+/* プロジェクト紹介 */
+.s-project h2 { font-size: 56px; line-height: 1.25; font-weight: 800; }
+.s-project .desc { margin-top: 36px; font-size: 34px; line-height: 1.6; max-width: 1040px; }
+.s-project .meta { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.s-project .lic-label { font-size: 20px; color: var(--muted); }
+.s-project .lic {
+  font-size: 24px; font-weight: 700; padding: 8px 18px; border-radius: 8px;
+  background: #fff; border: 2px solid var(--sec); color: var(--text);
+}
+.links { margin-top: auto; margin-bottom: 40px; display: grid; gap: 10px; }
+.links a {
+  display: flex; gap: 16px; align-items: baseline; text-decoration: none;
+  font-size: 22px; padding: 12px 18px; border-radius: 8px; background: #fff;
+  border: 1px solid var(--line);
+}
+.links a:hover { border-color: var(--sec); }
+.links .lbl { font-weight: 700; color: var(--sec); min-width: 110px; }
+.links .url { color: var(--muted); word-break: break-all; }
+
+/* まとめ */
+.s-end h2 { font-size: 48px; margin-bottom: 24px; }
+.s-end ul { margin: 0; padding-left: 1.2em; font-size: 23px; line-height: 1.65; display: grid; gap: 8px; }
+.s-end code { font-size: .9em; background: #fff; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); }
+
+/* 操作パネル */
+.controls {
+  position: fixed; right: 16px; bottom: 16px; z-index: 10;
+  display: flex; gap: 6px; align-items: center;
+  background: rgba(0,0,0,.55); padding: 6px; border-radius: 10px;
+  opacity: .25; transition: opacity .2s;
+}
+.controls:hover, .controls:focus-within { opacity: 1; }
+.controls button {
+  font: inherit; font-size: 14px; color: #fff; background: rgba(255,255,255,.12);
+  border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer;
+}
+.controls button:hover { background: rgba(255,255,255,.25); }
+.counter { color: #fff; font-size: 14px; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+.progress { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 10; }
+.progress div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+.error {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; line-height: 1.8; padding: 40px; text-align: center;
+}
+.error code { background: rgba(255,255,255,.15); padding: 2px 8px; border-radius: 4px; }
+
+/* ---- 一覧モード：サムネイルを並べる ---- */
+.thumb { display: contents; }
+body.ov .thumb { display: block; }
+body.ov { overflow: auto; }
+body.ov .deck {
+  position: static; display: grid; gap: 24px; padding: 24px 24px 80px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+body.ov .slide {
+  display: flex; position: relative; left: 0; top: 0; margin: 0;
+  transform: scale(var(--thumb, .25)); transform-origin: 0 0;
+  cursor: pointer;
+}
+body.ov .thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; }
+body.ov .slide.active { outline: 8px solid var(--accent); }
+body.ov .progress { display: none; }
+
+/* ---- 印刷：1枚1ページ ---- */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  body { background: #fff; overflow: visible; }
+  .controls, .progress { display: none; }
+  .deck { position: static; }
+  .slide, body.ov .slide {
+    display: flex !important; position: relative; left: 0; top: 0; margin: 0;
+    transform: none; box-shadow: none; border-radius: 0; break-after: page;
+    outline: none;
+  }
+  .thumb { width: auto !important; aspect-ratio: auto !important; overflow: visible !important; }
+}

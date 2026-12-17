@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>10までの かず｜さんすう 1ねん</title>
+<meta name="description" content="小学1年 算数「10までのかず」：数を数える・読む・書く・大小・順序を楽しく学ぶウェブアプリ">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <button id="homeBtn" class="icon-btn" aria-label="メニューへ もどる" hidden>🏠</button>
+  <h1>10までの かず</h1>
+  <button id="soundBtn" class="icon-btn" aria-label="おと オン・オフ">🔊</button>
+</header>
+
+<main>
+  <!-- メニュー -->
+  <section id="home" class="screen">
+    <p class="lead">あそびたい ものを えらんでね</p>
+    <div id="menu" class="menu"></div>
+    <details class="for-adults">
+      <summary>おうちの かた・せんせいへ</summary>
+      <p><b>MA001 算数 1年「数と計算」10までのかず</b><br>
+      めあて：10までの数を数えたり読み書きしたりでき、数の大小や順序がわかる。</p>
+      <ul>
+        <li><b>かぞえよう</b>…ものの数をかぞえて数字をえらぶ（0もふくむ）。ものをタップすると「いち、に…」と読みあげ、1対1対応を助けます。</li>
+        <li><b>ならべよう</b>…数字を見て、その数だけ10のわく（ten frame）にならべる。数字→量。</li>
+        <li><b>すうじを かこう</b>…0〜10の数字を指やマウスでなぞり書き。</li>
+        <li><b>よみかた</b>…数字・よみかた・漢数字（一〜十）を対応させる。</li>
+        <li><b>どっちが おおきい</b>…2つの数や量をくらべる（大きい・小さい／多い・少ない）。</li>
+        <li><b>じゅんばん</b>…数の並び・前後の数・小さい順（大きい順）にならべる。</li>
+      </ul>
+      <p>音声読みあげはブラウザの日本語音声を使います。右上の🔊で音を切りかえられます。成績（★）はこの端末にだけ保存されます。</p>
+      <button id="resetBtn" class="small-btn">きろくを けす</button>
+    </details>
+  </section>
+
+  <!-- プレイ -->
+  <section id="play" class="screen" hidden>
+    <div id="progress" class="progress" aria-hidden="true"></div>
+    <div class="prompt-row">
+      <p id="prompt" class="prompt"></p>
+      <button id="replayBtn" class="icon-btn small" aria-label="もういちど きく">🔈</button>
+    </div>
+    <div id="stage" class="stage"></div>
+  </section>
+
+  <!-- けっか -->
+  <section id="result" class="screen" hidden>
+    <div class="result-card">
+      <p id="resultTitle" class="result-title"></p>
+      <p id="resultStars" class="result-stars"></p>
+      <p id="resultScore" class="result-score"></p>
+      <div class="result-btns">
+        <button id="againBtn" class="big-btn">もういちど</button>
+        <button id="menuBtn" class="big-btn alt">メニュー</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="feedback" class="feedback" aria-live="polite"></div>
+<div id="confetti" class="confetti" aria-hidden="true"></div>
+<div id="burst" class="burst" aria-hidden="true"></div>
+<div id="cheer" class="cheer" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
