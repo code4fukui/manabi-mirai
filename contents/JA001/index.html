@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ひらがな｜こくご 1ねん</title>
+<meta name="description" content="小学1年 国語「ひらがな」：平仮名の読み書き、長音・拗音・促音・撥音、助詞「は・へ・を」を楽しく学ぶウェブアプリ">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <button id="homeBtn" class="icon-btn" aria-label="メニューへ もどる" hidden>🏠</button>
+  <h1>ひらがな</h1>
+  <button id="soundBtn" class="icon-btn" aria-label="おと オン・オフ">🔊</button>
+</header>
+
+<main>
+  <!-- メニュー -->
+  <section id="home" class="screen">
+    <p class="lead">あそびたい ものを えらんでね</p>
+    <div id="menu" class="menu"></div>
+    <details class="for-adults">
+      <summary>おうちの かた・せんせいへ</summary>
+      <p><b>JA001 国語 1年「知識及び技能」ひらがな</b><br>
+      めあて：平仮名を読み書きでき、長音・拗音・促音・撥音・助詞「は・へ・を」を正しく書ける。</p>
+      <ul>
+        <li><b>もじを よもう</b>…ことばを読んで絵を選ぶ／文字から始まる絵を選ぶ／絵に合うことばを選ぶ。似た形の文字（ぬ・め、わ・ね、る・ろ など）を選択肢に入れています。</li>
+        <li><b>もじを かこう</b>…清音46文字を指やマウスでなぞり書き。行（あいうえお…）と、その文字で始まることばを表示します。※筆順の判定はしません。</li>
+        <li><b>ことばを つくろう</b>…絵に合うことばを、文字カードを順にタップしてつくる。ときどき長音・拗音・促音のことばも出ます。</li>
+        <li><b>のばす おと・ん</b>…長音（おかあさん・おとうさん・こおり・とけい など）と撥音（みかん・ぺんぎん など）の正しい表記を選ぶ。</li>
+        <li><b>ちいさい ゃゅょっ</b>…拗音（でんしゃ・きゅうり など）と促音（らっぱ・がっこう など）の正しい表記を選ぶ。</li>
+        <li><b>「は・へ・を」</b>…文の中の助詞「は・へ・を」と、ことばの中の「わ・え・お」を区別して書く。</li>
+      </ul>
+      <p>音声の読みあげはありません。正解・不正解の効果音は、右上の🔊で切りかえられます。成績（★）はこの端末にだけ保存されます。</p>
+      <button id="resetBtn" class="small-btn">きろくを けす</button>
+    </details>
+  </section>
+
+  <!-- プレイ -->
+  <section id="play" class="screen" hidden>
+    <div id="progress" class="progress" aria-hidden="true"></div>
+    <div class="prompt-row">
+      <p id="prompt" class="prompt"></p>
+    </div>
+    <div id="stage" class="stage"></div>
+  </section>
+
+  <!-- けっか -->
+  <section id="result" class="screen" hidden>
+    <div class="result-card">
+      <p id="resultTitle" class="result-title"></p>
+      <p id="resultStars" class="result-stars"></p>
+      <p id="resultScore" class="result-score"></p>
+      <div class="result-btns">
+        <button id="againBtn" class="big-btn">もういちど</button>
+        <button id="menuBtn" class="big-btn alt">メニュー</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="feedback" class="feedback" aria-live="polite"></div>
+<div id="confetti" class="confetti" aria-hidden="true"></div>
+<div id="burst" class="burst" aria-hidden="true"></div>
+<div id="cheer" class="cheer" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
