@@ -138,6 +138,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   animation: bob 1.8s ease-in-out infinite;
 }
 .node.open .lbl { font-weight: 700; }
+.node .lbl.entry b { display: block; font-size: 15px; color: hsl(var(--h) 60% var(--ink-l)); }
+.node .lbl.entry small { font-weight: 400; }
 .node.open .new { position: absolute; top: -10px; background: #e03131; color: #fff; font-size: 10px; font-weight: 800; padding: 0 6px; border-radius: 99px; }
 .node.lock { opacity: .55; }
 .node.lock .disc { background: var(--panel); border: 3px dashed var(--line); box-shadow: none; color: var(--muted); }
@@ -316,12 +318,16 @@ function load(text) {
   }));
   const byId = new Map(units.map((u) => [u.id, u]));
   units.forEach((u) => { u.prereqs = u.prereqs.filter((p) => byId.has(p)); u.gate = u.prereqs; u.implicit = false; });
-  // 前提のない単元は「学年→元の順」に1本につなぎ、ひとつずつ登場させる
-  const roots = units.filter((u) => !u.prereqs.length).sort((a, b) => a.gradeCol - b.gradeCol || a.order - b.order);
-  roots.forEach((r, i) => { r.gate = i ? [roots[i - 1].id] : []; r.implicit = i > 0; });
-
   const subjects = [];
   units.forEach((u) => { if (!subjects.includes(u.subject)) subjects.push(u.subject); });
+
+  // 教科ごとの入口：前提のない単元のうち最初の1つを START から選べるようにする。
+  // 同じ教科の前提のない単元は「学年→元の順」に1本につなぎ、ひとつずつ登場させる
+  const byOrder = (a, b) => a.gradeCol - b.gradeCol || a.order - b.order;
+  for (const subj of subjects) {
+    const roots = units.filter((u) => u.subject === subj && !u.prereqs.length).sort(byOrder);
+    roots.forEach((r, i) => { r.gate = i ? [roots[i - 1].id] : []; r.implicit = i > 0; });
+  }
   Object.assign(S, { units, byId, subjects, hue: new Map(subjects.map((s, i) => [s, HUES[i % HUES.length]])) });
   restore();
   $('#total').textContent = units.length;
@@ -396,9 +402,12 @@ function homeOf(u, c = clearedSet()) {
 // 現在地から伸びる道
 function branchesAt(node, c = clearedSet()) {
   const fromHere = (u) => (node === START ? !u.gate.length : u.gate.includes(node));
+  const subjIdx = (u) => S.subjects.indexOf(u.subject);
   const open = S.units.filter((u) => isOpen(u, c) && fromHere(u))
-    .sort((a, b) => (S.fresh.has(b.id) - S.fresh.has(a.id)) || a.gradeCol - b.gradeCol || a.order - b.order);
-  const locked = node === START ? [] : S.units.filter((u) => !c.has(u.id) && !isOpen(u, c) && u.gate.includes(node))
+    .sort((a, b) => (S.fresh.has(b.id) - S.fresh.has(a.id)) ||
+      (node === START ? subjIdx(a) - subjIdx(b) : 0) || a.gradeCol - b.gradeCol || a.order - b.order);
+  if (node === START) return { open, locked: [] }; // 最初の分岐では鍵付きの道は出さない
+  const locked = S.units.filter((u) => !c.has(u.id) && !isOpen(u, c) && u.gate.includes(node))
     .map((u) => ({ u, left: u.gate.filter((p) => !c.has(p)).length }))
     .sort((a, b) => a.left - b.left || a.u.order - b.u.order).slice(0, MAX_LOCKED).map((x) => x.u);
   return { open, locked };
@@ -506,12 +515,21 @@ function nodeHTML(n, p, forks) {
     return `<button type="button" class="node done ${cls} ${S.just === n.id ? 'just' : ''}" data-id="${esc(n.id)}" style="${style(u)}" title="${esc(tip)}">` +
       `${here ? '<span class="pin">現在地</span>' : ''}<span class="disc">${num}</span>${here ? '' : forkBadge(n.id, forks)}${lbl}</button>`;
   }
+  if (n.kind === 'open' || n.kind === 'lock') {
+    // START からの道は「教科えらび」なので教科名を大きく出す
+    if (S.current === START) n.entry = true;
+  }
+  const entryLbl = `<span class="lbl entry"><b>${esc(u.subject)}</b><small>${esc(u.name)}</small></span>`;
   if (n.kind === 'open') {
+    if (n.entry) {
+      return `<button type="button" class="node open appear" data-id="${esc(n.id)}" style="${style(u)};--i:${n.i}" title="${esc(u.goal)}">` +
+        `<span class="disc">？</span>${entryLbl}</button>`;
+    }
     return `<button type="button" class="node open appear" data-id="${esc(n.id)}" style="${style(u)};--i:${n.i}" title="${esc(u.goal)}">` +
       `${S.fresh.has(n.id) ? '<span class="new">NEW</span>' : ''}<span class="disc">？</span>${lbl}</button>`;
   }
   return `<button type="button" class="node lock" data-id="${esc(n.id)}" data-lock="1" style="${style(u)}">` +
-    `<span class="disc">${lockSvg}</span>${lbl}</button>`;
+    `<span class="disc">${lockSvg}</span>${n.entry ? entryLbl : lbl}</button>`;
 }
 const forkBadge = (id, forks) => (forks.get(id) ? `<span class="more">まだ${forks.get(id)}本</span>` : '');
 const lockSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -528,7 +546,7 @@ function renderPanel() {
   $('#p-here').innerHTML = `
     <div class="here-tag">現在地${u ? ` ・ ${esc(u.subject)} ${esc(u.grade)}年 ・ ${esc(u.id)}` : ''}</div>
     <p class="here-name">${u ? esc(u.name) : 'スタート'}</p>
-    <p class="here-goal">${u ? esc(u.goal) : 'ここから旅がはじまります'}</p>
+    <p class="here-goal">${u ? esc(u.goal) : '好きな教科をえらんで出発しよう'}</p>
     <p class="status">ここから進める道 <b>${br.open.length}</b> 本${br.locked.length ? ` ・ 鍵のかかった道 ${br.locked.length} 本` : ''}</p>
     <div class="btns">
       ${br.open[0] ? `<button type="button" class="sbtn go" data-open="${esc(br.open[0].id)}">次へ進む：${esc(br.open[0].name)}</button>` : ''}
@@ -555,6 +573,13 @@ function renderPanel() {
       return `<button type="button" class="fork" data-move="${esc(id)}" style="--h:${fu ? S.hue.get(fu.subject) : 40}">${fu ? esc(fu.name) : 'スタート'} <b>+${n}</b></button>`;
     }).join('')}${forks.length > 24 ? `<span class="none">ほか${forks.length - 24}か所</span>` : ''}</div>`
       : `<p class="none">${c.size === S.units.length ? '🎉 すべての道を歩きました！' : 'ほかに分かれ道はありません。いまの場所から進みましょう'}</p>`}`;
+  // スタート地点では教科えらびを出す
+  if (S.current === START) {
+    const all = br.open;
+    $('#p-forks').insertAdjacentHTML('afterbegin', `<h3>教科をえらぶ</h3><div class="forks" style="margin-bottom:12px">${all.map((eu) =>
+      `<button type="button" class="fork" data-open="${esc(eu.id)}" style="--h:${S.hue.get(eu.subject)}${isOpen(eu, c) ? '' : ';opacity:.5'}">` +
+      `${isOpen(eu, c) ? '' : '🔒 '}${esc(eu.subject)}<span class="none" style="font-size:11.5px">${esc(eu.name)}</span>&nbsp;</button>`).join('')}</div>`);
+  }
 }
 
 // ---- 操作 ----
